@@ -50,8 +50,8 @@ export const createBoardForCollaborator = async (params: {
 
 export const getBoardWithStages = (boardId: string) => {
   return BoardInstanceModel.findById(boardId)
-    .populate('collaboratorId', 'name email role')
-    .populate('coordinatorId', 'name email role')
+    .populate('collaboratorId', 'name email role avatar')
+    .populate('coordinatorId', 'name email role avatar')
     .populate('templateId')
     .lean()
     .exec();

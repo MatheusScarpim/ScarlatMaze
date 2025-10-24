@@ -27,8 +27,18 @@
         <tbody class="divide-y divide-brand-neutral bg-white text-sm text-brand-text">
           <tr v-for="evaluation in evaluations" :key="evaluation.id" class="hover:bg-brand-neutral/40">
             <td class="px-4 py-4">
-              <div class="font-semibold text-brand-text">{{ evaluation.collaborator?.name }}</div>
-              <div class="text-xs text-brand-orange">{{ evaluation.collaborator?.email }}</div>
+              <div class="flex items-center gap-3">
+                <CollaboratorAvatar
+                  v-if="evaluation.collaborator"
+                  :avatar="evaluation.collaborator.avatar"
+                  :label="`Avatar de ${evaluation.collaborator.name}`"
+                  size="48"
+                />
+                <div>
+                  <div class="font-semibold text-brand-text">{{ evaluation.collaborator?.name }}</div>
+                  <div class="text-xs text-brand-orange">{{ evaluation.collaborator?.email }}</div>
+                </div>
+              </div>
             </td>
             <td class="px-4 py-4">{{ evaluation.title }}</td>
             <td class="px-4 py-4">
@@ -52,7 +62,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
+import CollaboratorAvatar from '@/components/CollaboratorAvatar.vue';
 import api from '@/services/api';
+import type { AvatarTraits } from '@/types/avatar';
 
 interface Evaluation {
   id: string;
@@ -63,6 +75,7 @@ interface Evaluation {
     id?: string;
     name: string;
     email: string;
+    avatar?: AvatarTraits;
   };
 }
 

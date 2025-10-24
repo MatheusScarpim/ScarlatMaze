@@ -25,7 +25,7 @@ export const listEvaluations = async (req: Request, res: Response) => {
   const collaborators = await UserModel.find({
     _id: { $in: boards.map((board) => board.collaboratorId) }
   })
-    .select('name email')
+    .select('name email avatar')
     .lean();
 
   const collaboratorMap = new Map(
@@ -55,7 +55,8 @@ export const listEvaluations = async (req: Request, res: Response) => {
         ? {
           id: board?.collaboratorId.toString(),
           name: collaborator.name,
-          email: collaborator.email
+          email: collaborator.email,
+          avatar: collaborator.avatar
         }
         : undefined
     };

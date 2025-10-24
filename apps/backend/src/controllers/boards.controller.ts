@@ -32,8 +32,8 @@ export const listBoards = async (req: Request, res: Response) => {
       : { collaboratorId: req.user.id };
 
   const boards = await BoardInstanceModel.find(boardFilter)
-    .populate('collaboratorId', 'name email')
-    .populate('coordinatorId', 'name email')
+    .populate('collaboratorId', 'name email avatar')
+    .populate('coordinatorId', 'name email avatar')
     .populate('templateId', 'name description')
     .lean();
 
@@ -54,8 +54,8 @@ export const getBoard = async (req: Request, res: Response) => {
   }
 
   const board = await BoardInstanceModel.findById(req.params.id)
-    .populate('collaboratorId', 'name email')
-    .populate('coordinatorId', 'name email')
+    .populate('collaboratorId', 'name email avatar')
+    .populate('coordinatorId', 'name email avatar')
     .populate('templateId', 'name description')
     .lean();
 

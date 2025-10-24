@@ -41,6 +41,18 @@ const router = createRouter({
           meta: { role: 'coordinator' }
         },
         {
+          path: 'coordinator/collaborators/new',
+          name: 'coordinator-collaborators-new',
+          component: () => import('@/pages/coordinator/CollaboratorFormPage.vue'),
+          meta: { role: 'coordinator' }
+        },
+        {
+          path: 'coordinator/collaborators/:boardId/edit',
+          name: 'coordinator-collaborators-edit',
+          component: () => import('@/pages/coordinator/CollaboratorFormPage.vue'),
+          meta: { role: 'coordinator' }
+        },
+        {
           path: 'coordinator/smtp',
           name: 'coordinator-smtp',
           component: () => import('@/pages/coordinator/SmtpSettingsPage.vue'),

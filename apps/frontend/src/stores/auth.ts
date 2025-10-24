@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 
 import api, { setAuthToken } from '@/services/api';
+import type { AvatarTraits } from '@/types/avatar';
 
 interface User {
   _id?: string;
@@ -8,6 +9,7 @@ interface User {
   name: string;
   email: string;
   role: 'coordinator' | 'collaborator';
+  avatar?: AvatarTraits;
 }
 
 interface AuthResponse {
@@ -28,7 +30,8 @@ const normalizeUser = (user: User): User => ({
   id: user.id ?? user._id ?? '',
   name: user.name,
   email: user.email,
-  role: user.role
+  role: user.role,
+  avatar: user.avatar
 });
 
 export const useAuthStore = defineStore('auth', {

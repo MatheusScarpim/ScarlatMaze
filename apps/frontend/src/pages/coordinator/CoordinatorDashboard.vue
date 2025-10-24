@@ -9,7 +9,7 @@
           </p>
         </div>
         <RouterLink
-          :to="{ name: 'coordinator-collaborators' }"
+          :to="{ name: 'coordinator-collaborators-new' }"
           class="rounded-xl border border-brand-orange px-5 py-3 font-semibold text-brand-orange transition hover:bg-brand-orange hover:text-white"
         >
           + Novo colaborador

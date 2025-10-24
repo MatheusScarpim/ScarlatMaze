@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-8">
-    <header class="rounded-3xl bg-white p-6 shadow-soft">
+    <header class="rounded-3xl bg-white p-6 shadow-soft space-y-2">
       <h2 class="text-2xl font-semibold text-brand-text">{{ boardTitle }}</h2>
       <p class="text-sm text-brand-orange">{{ boardIntroText }}</p>
     </header>
@@ -43,15 +43,31 @@
               <small class="board-cell-caption">{{ statusLabel(stage.status) }}</small>
 
               <span class="sr-only">
-                {{ stage.title }} - {{ statusLabel(stage.status) }} - entrega em {{ shortDate(stage.deadlineAt) }}
+                {{ stage.title }} - {{ statusLabel(stage.status) }} - entrega em
+                {{ shortDate(stage.deadlineAt) }}
               </span>
 
               <Transition name="token-pop">
                 <div v-if="index === tokenIndex" class="board-token" aria-hidden="true">
-                  <span class="board-token-body"></span>
-                  <span class="board-token-shadow"></span>
+                  <CollaboratorAvatar
+                    class="board-token-avatar"
+                    :avatar="collaboratorAvatar"
+                    :label="avatarLabel"
+                    :size="52"
+                    variant="minimal"
+                  />
                 </div>
               </Transition>
+              <span
+                v-if="cellDirections[index]"
+                class="board-cell-direction"
+                :class="`board-cell-direction--${cellDirections[index]}`"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 12 12" class="board-cell-direction-icon">
+                  <path d="M2 1L10 6 2 11z" />
+                </svg>
+              </span>
             </button>
           </div>
         </div>
@@ -109,7 +125,10 @@
       </aside>
     </section>
 
-    <p v-else-if="boards.loading" class="rounded-3xl bg-white p-6 text-center text-brand-text shadow-soft">
+    <p
+      v-else-if="boards.loading"
+      class="rounded-3xl bg-white p-6 text-center text-brand-text shadow-soft"
+    >
       Carregando tabuleiro...
     </p>
     <p v-else class="rounded-3xl bg-white p-6 text-center text-brand-orange shadow-soft">
@@ -122,10 +141,13 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import CollaboratorAvatar from '@/components/CollaboratorAvatar.vue';
 import type { StageInstance } from '@/stores/boards';
 import { useBoardStore } from '@/stores/boards';
+import { ensureAvatar } from '@/types/avatar';
 
 const MAX_COLUMNS = 10;
+type PathDirection = 'right' | 'left' | 'down';
 
 const boards = useBoardStore();
 const route = useRoute();
@@ -161,6 +183,14 @@ const board = computed(() => {
   return boards.boards[0] ?? null;
 });
 
+const collaboratorAvatar = computed(() =>
+  ensureAvatar(board.value?.collaboratorId?.avatar ?? undefined)
+);
+const avatarLabel = computed(() => {
+  const name = board.value?.collaboratorId?.name;
+  return name ? `Avatar de ${name}` : 'Avatar do colaborador';
+});
+
 const totalStages = computed(() => board.value?.stages.length ?? 0);
 const completedStages = computed(
   () => board.value?.stages.filter((stage) => stage.status === 'done').length ?? 0
@@ -171,8 +201,14 @@ const boardProgress = computed(() => {
 });
 
 const columns = computed(() => {
-  if (!totalStages.value) return 1;
-  return Math.min(MAX_COLUMNS, totalStages.value);
+  const total = totalStages.value;
+  if (!total) return 1;
+  if (total <= 4) return total;
+
+  const approximateSquare = Math.ceil(Math.sqrt(total));
+  const clamped = Math.min(MAX_COLUMNS, approximateSquare);
+
+  return Math.max(3, clamped);
 });
 
 const rows = computed(() => {
@@ -194,6 +230,26 @@ const cellPositions = computed(() => {
   }
 
   return positions;
+});
+
+const cellDirections = computed<Array<PathDirection | null>>(() => {
+  const positions = cellPositions.value;
+  return positions.map((position, index) => {
+    if (index >= positions.length - 1) {
+      return null;
+    }
+    const nextPosition = positions[index + 1];
+    if (!nextPosition) {
+      return null;
+    }
+    if (position.row === nextPosition.row) {
+      return nextPosition.column > position.column ? 'right' : 'left';
+    }
+    if (nextPosition.row > position.row) {
+      return 'down';
+    }
+    return null;
+  });
 });
 
 const cellStyle = (index: number) => {
@@ -356,7 +412,8 @@ const boardTitle = computed(() => {
   place-content: center;
   place-items: center;
   width: 100%;
-  min-height: clamp(320px, 46vh, 560px);
+  margin: 10px;
+  min-height: clamp(320px, 65vh, 560px);
   padding: clamp(28px, 5vw, 64px);
   border: 3px solid #222;
   border-radius: 18px;
@@ -376,7 +433,9 @@ const boardTitle = computed(() => {
   gap: 4px;
   color: #222;
   font-weight: 700;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .board-cell:hover {
@@ -454,32 +513,64 @@ const boardTitle = computed(() => {
 
 .board-token {
   position: absolute;
-  top: -6px;
+  top: -12px;
   left: 50%;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -92%);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   pointer-events: none;
+  width: clamp(48px, 3.8vw, 58px);
 }
 
-.board-token-body {
+.board-token-avatar {
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.board-cell-direction {
+  position: absolute;
   display: inline-flex;
-  width: clamp(20px, 3vw, 28px);
-  height: clamp(20px, 3vw, 28px);
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #fdd400 0%, #f36c21 70%, #e30613 100%);
-  box-shadow: 0 6px 16px rgba(227, 6, 19, 0.25);
+  align-items: center;
+  justify-content: center;
+  width: clamp(16px, calc(var(--cell-gap) * 0.75), 28px);
+  height: clamp(16px, calc(var(--cell-gap) * 0.75), 28px);
+  color: #f36c21;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.board-token-shadow {
-  width: clamp(16px, 2.6vw, 22px);
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.22);
-  filter: blur(2px);
-  opacity: 0.6;
+.board-cell-direction-icon {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.board-cell-direction--right {
+  top: 50%;
+  right: calc(var(--cell-gap) / -2);
+  transform: translateY(-50%);
+}
+
+.board-cell-direction--left {
+  top: 50%;
+  left: calc(var(--cell-gap) / -2);
+  transform: translateY(-50%);
+}
+
+.board-cell-direction--left .board-cell-direction-icon {
+  transform: rotate(180deg);
+}
+
+.board-cell-direction--down {
+  left: 50%;
+  bottom: calc(var(--cell-gap) / -2);
+  transform: translateX(-50%);
+}
+
+.board-cell-direction--down .board-cell-direction-icon {
+  transform: rotate(90deg);
 }
 
 .token-pop-enter-active {

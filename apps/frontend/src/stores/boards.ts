@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 
 import api from '@/services/api';
+import type { AvatarTraits } from '@/types/avatar';
 
 export interface StageInstance {
   id: string;
@@ -21,11 +22,13 @@ export interface BoardInstance {
     _id: string;
     name: string;
     email: string;
+    avatar?: AvatarTraits;
   };
   coordinatorId: {
     _id: string;
     name: string;
     email: string;
+    avatar?: AvatarTraits;
   };
   templateId: {
     _id: string;

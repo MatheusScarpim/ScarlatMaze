@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #333333;
+  background-color: #F5F5F5;
+  font-family: 'Poppins', 'Nunito', 'Inter', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+}
+
+.gradient-button {
+  @apply bg-brand-gradient text-white font-semibold py-3 px-5 rounded-xl shadow-soft transition-transform hover:-translate-y-0.5;
+}
